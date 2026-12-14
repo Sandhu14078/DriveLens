@@ -1,0 +1,47 @@
+# Local Python and browser environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage*
+node_modules/
+build/
+dist/
+*.egg-info/
+
+# Full datasets, generated files and fitted Python objects
+/data/*
+!/data/README.md
+/outputs/
+*.joblib
+*.pkl
+*.ubj
+*.log
+*.zip
+*.csv
+!examples/policy.csv
+
+# Machine-specific configuration and secrets
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.crt
+*.token
+kaggle.json
+credentials*.json
+secrets.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep private reports and presentations out of the repository
+*.docx
+*.pdf
+*.pptx

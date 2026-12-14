@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DriveLens · Motor insurance estimator</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <header class="mast">
+      <div class="top">
+        <button class="brand bare" id="home" aria-label="DriveLens home">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="13" fill="#4455de" />
+            <path d="M7 28 17 11h5L16 28Z" fill="white" />
+            <path d="M23 11h3l8 17H22Z" fill="#cbd5ff" />
+            <path d="M20 27 22 22m1-4 .5-2" stroke="#fff" stroke-width="1.5" /></svg
+          >DriveLens
+        </button>
+        <div class="tabs" role="group" aria-label="Workspace">
+          <button class="bare" id="estTab" aria-pressed="true"><i data-icon="dial"></i>Estimator</button>
+          <button class="bare" id="compareTab" aria-pressed="false">
+            <i data-icon="compare"></i>Compare <span id="countSaved" hidden></span>
+          </button>
+          <button class="bare" id="labTab" aria-pressed="false">
+            <i data-icon="chart"></i>Model lab
+          </button>
+        </div>
+        <div class="utilities">
+          <button class="bare" id="help" aria-label="How it works">
+            <i data-icon="help"></i><span>How it works</span></button
+          ><button id="guidedDemo"><i data-icon="play"></i>Guided demo</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="estimator">
+        <div class="headline">
+          <div>
+            <h1>Car insurance estimator</h1>
+            <p class="sub">See how your details affect the amount an insurer might pay in claims.</p>
+          </div>
+          <div class="resetRow">
+            <button class="bare" id="mobileTotal"><span id="mini"></span><i data-icon="down"></i></button
+            ><button class="bare" id="startOver"><i data-icon="reset"></i>Reset example</button>
+          </div>
+        </div>
+        <div class="workspace">
+          <div class="panel entry">
+            <div class="journey" role="group" aria-label="Edit profile">
+              <button class="bare" data-step="0"><b>1</b>Driver</button><span></span>
+              <button class="bare" data-step="1"><b>2</b>Vehicle</button><span></span>
+              <button class="bare" data-step="2"><b>3</b>Location</button>
+            </div>
+            <div id="driverPage" class="sheet">
+              <h2>Driver details</h2>
+              <div class="field">
+                <div class="spread">
+                  <label for="age">Driver age</label>
+                  <div class="number">
+                    <button
+                      class="bare"
+                      data-nudge="age"
+                      data-delta="-1"
+                      aria-label="Decrease driver age"
+                    >
+                      −</button
+                    ><input type="number" min="18" max="100" required value="35" id="age" /><button
+                      class="bare"
+                      data-nudge="age"
+                      data-delta="1"
+                      aria-label="Increase driver age"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  aria-label="Driver age slider"
+                  min="18"
+                  max="100"
+                  value="35"
+                  id="ageRange"
+                />
+                <div class="spread limits"><span>18 years</span><span>100 years</span></div>
+              </div>
+              <div class="field">
+                <div class="spread">
+                  <strong>Insurance history</strong
+                  ><button id="customScore" class="bare action">Use exact score</button>
+                </div>
+                <p class="hint">Pick a sample rating. If you’re unsure, try Standard.</p>
+                <div
+                  class="choices three"
+                  id="historyChoices"
+                  role="group"
+                  aria-label="Insurance history"
+                >
+                  <button data-key="rating" data-value="70">
+                    <i data-icon="shield"></i>Discount<small>Score 70</small>
+                  </button>
+                  <button data-key="rating" data-value="100">
+                    <i data-icon="balance"></i>Standard<small>Score 100</small>
+                  </button>
+                  <button data-key="rating" data-value="120">
+                    <i data-icon="rise"></i>Surcharge<small>Score 120</small>
+                  </button>
+                </div>
+                <div id="manualScore" hidden>
+                  <label for="rating">French bonus–malus score (50–230)</label
+                  ><input required type="number" id="rating" min="50" max="230" value="100" /><small
+                    >Use the rating from the policy. A lower number represents a bigger discount.</small
+                  >
+                </div>
+              </div>
+              <div class="field">
+                <strong>Coverage period</strong>
+                <div class="choices terms" role="group" aria-label="Coverage">
+                  <button data-key="months" data-value="3">3 months</button>
+                  <button data-key="months" data-value="6">6 months</button>
+                  <button data-key="months" data-value="12">12 months</button>
+                </div>
+              </div>
+            </div>
+            <div id="vehiclePage" class="sheet" hidden>
+              <h2>Vehicle details</h2>
+              <div class="field">
+                <div class="spread">
+                  <label for="carAge">Vehicle age</label>
+                  <div class="number">
+                    <button
+                      class="bare"
+                      data-nudge="carAge"
+                      data-delta="-1"
+                      aria-label="Decrease vehicle age"
+                    >
+                      −</button
+                    ><input type="number" min="0" max="100" value="5" required id="carAge" /><button
+                      class="bare"
+                      data-nudge="carAge"
+                      data-delta="1"
+                      aria-label="Increase vehicle age"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  aria-label="Vehicle age slider"
+                  min="0"
+                  max="100"
+                  value="5"
+                  id="carAgeRange"
+                />
+                <div class="spread limits"><span>New</span><span>100 years</span></div>
+              </div>
+              <div class="field">
+                <strong>Fuel type</strong>
+                <div class="choices" role="group" aria-label="Fuel">
+                  <button data-key="fuel" data-value="Regular">Petrol</button
+                  ><button data-key="fuel" data-value="Diesel">Diesel</button>
+                </div>
+                <p class="hint">The historical data only covers these two fuel types.</p>
+              </div>
+              <div class="field">
+                <label for="power">Vehicle power</label
+                ><select id="power"></select>
+                <p class="hint">
+                  Unsure of the French power rating? Try class 6 as an example. The model uses an
+                  anonymous brand group.
+                </p>
+              </div>
+            </div>
+            <div id="locationPage" class="sheet" hidden>
+              <h2>Where do you drive?</h2>
+              <p class="hint">
+                Choose a French region to explore. The estimates reflect this historical market only.
+              </p>
+              <div class="field">
+                <label for="region">Region in the dataset</label
+                ><select id="region"></select>
+              </div>
+              <div class="field">
+                <label for="areaType">Local area</label
+                ><select id="areaType"></select>
+                <p class="hint" id="localDensity"></p>
+              </div>
+              <div class="info">
+                <i data-icon="pin"></i
+                ><span
+                  >Only combinations found in training are listed. You can enter exact dataset codes in
+                  the model lab.</span
+                >
+              </div>
+            </div>
+            <div class="stepActions">
+              <p id="problem" role="alert" hidden></p>
+              <div class="spread">
+                <button class="bare" id="backStep"><i data-icon="back"></i>Back</button
+                ><span id="privacy"><i data-icon="lock"></i>Stays on this device</span>
+                <button id="nextStep" class="cta">
+                  <span>Continue to vehicle</span><i data-icon="forward"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="panel preview" id="preview">
+            <div class="hero">
+              <svg
+                class="coast"
+                viewBox="0 0 640 328"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient id="sky" x2="0" y2="1">
+                    <stop stop-color="#e7ebff" />
+                    <stop offset=".55" stop-color="#f7edfa" />
+                    <stop offset=".84" stop-color="#ffe2c9" />
+                  </linearGradient>
+                  <linearGradient id="sun" x2="0" y2="1">
+                    <stop stop-color="#fff7d5" />
+                    <stop offset="1" stop-color="#ffbb86" />
+                  </linearGradient>
+                  <linearGradient id="paint" x2=".08" y2="1">
+                    <stop stop-color="#d1dcff" />
+                    <stop offset=".11" stop-color="#8aafff" />
+                    <stop offset=".41" stop-color="#4e77ef" />
+                    <stop offset=".52" stop-color="#264eca" />
+                    <stop offset=".56" stop-color="#537aff" />
+                    <stop offset=".8" stop-color="#2945b4" />
+                    <stop offset="1" stop-color="#101f69" />
+                  </linearGradient>
+                  <linearGradient id="bonnet" x2=".88" y2=".9">
+                    <stop stop-color="#e6efff" />
+                    <stop offset=".54" stop-color="#9fbbff" />
+                    <stop offset="1" stop-color="#456de2" />
+                  </linearGradient>
+                  <linearGradient id="glass" x1=".7" x2=".4" y2="1">
+                    <stop stop-color="#12254f" />
+                    <stop offset=".8" stop-color="#3f538e" />
+                    <stop offset="1" stop-color="#7d95cb" />
+                  </linearGradient>
+                  <linearGradient id="road" x2=".8" y2=".4">
+                    <stop stop-color="#767ab0" />
+                    <stop offset="1" stop-color="#adaed4" />
+                  </linearGradient>
+                  <radialGradient id="tire">
+                    <stop offset=".6" stop-color="#19213e" />
+                    <stop offset=".8" stop-color="#0a1430" />
+                    <stop offset=".93" stop-color="#172144" />
+                    <stop offset="1" stop-color="#0c1433" />
+                  </radialGradient>
+                  <path
+                    id="pine"
+                    d="M0 0L-6 21L-3 20L-11 35L-6 33L-17 53L-11 50L-21 69H-2V83H2V69H21L11 50L17 53L6 33L11 35L3 20L6 21Z"
+                  />
+                  <path id="spoke" d="M-3-4L-8-20L-4-21L1-10L5-20L7-19L3-3Z" fill="#e0e9ff" />
+                  <g id="wheel">
+                    <circle r="32" fill="url(#tire)" />
+                    <circle r="23" fill="#69749d" stroke="#c3cff5" stroke-width="1.5" />
+                    <circle r="20" fill="#121c3c" />
+                    <circle r="14" fill="#485276" />
+                    <use href="#spoke" />
+                    <use href="#spoke" transform="rotate(60)" />
+                    <use href="#spoke" transform="rotate(120)" />
+                    <use href="#spoke" transform="rotate(180)" />
+                    <use href="#spoke" transform="rotate(240)" />
+                    <use href="#spoke" transform="rotate(300)" />
+                    <circle r="6" fill="#222c55" stroke="#b5c5e6" stroke-width="2" />
+                  </g>
+                </defs>
+                <path fill="url(#sky)" d="M0 0h640v328H0z" />
+                <circle cx="489" cy="122" r="57" fill="url(#sun)" />
+                <path
+                  fill="#fff"
+                  opacity=".67"
+                  d="M305 106q12-10 31-9 18-22 44-9 15-1 26 10l33 8zM499 135q11-7 25-7 16-14 33-6l19 13zM181 162l29-5q27-28 66-3l42 8z"
+                />
+                <g stroke="#566094" stroke-width="1.8" fill="none" stroke-linecap="round">
+                  <path d="M395 65q5-1 9 3 3-5 8-6M419 78q4-1 6 2 3-4 6-4M380 78q3 0 5 2 3-4 5-4" />
+                </g>
+                <path
+                  fill="#c9c9f3"
+                  d="M0 174l62 12 72-15 71 24 91-48 42 14 56-30 32 14 47-10 52 15 115-51v162H0Z"
+                />
+                <path
+                  fill="#afaeea"
+                  d="M0 189l81 21 68-23 106-17 80 31 79-43 22 3 72-37 17 6 28-15 16 6 71-43v178H0Z"
+                />
+                <path
+                  fill="#969bd8"
+                  d="M0 175l89 14 56 17 71-19 94 26 65-16 118-35 23-13 43-9 81-48v160H0Z"
+                />
+                <path fill="#ffe6d6" d="M0 211h640v55H0z" />
+                <path fill="#bec4e7" d="M0 213h410l-74 4 35 4-206 6 154 5 83 20H0Z" />
+                <path
+                  fill="#7881c0"
+                  d="M0 182l70 17 62 5 37 9H0zM640 135l-65 20-72 16-45 22-76 17 258 3z"
+                />
+                <path fill="#515d9c" d="M0 236q33-17 81-5t76 11l140 10 343-81v96H0Z" />
+                <g fill="#535e9d">
+                  <use href="#pine" transform="translate(538 158) scale(.6)" />
+                  <use href="#pine" transform="translate(577 123) scale(.96)" />
+                  <use href="#pine" transform="translate(607 104) scale(1.22)" />
+                  <use href="#pine" transform="translate(86 181) scale(.66)" />
+                  <use href="#pine" transform="translate(119 201) scale(.51)" />
+                </g>
+                <g fill="#303e78">
+                  <use href="#pine" transform="translate(0 127) scale(1.6)" />
+                  <use href="#pine" transform="translate(42 161) scale(1.1)" />
+                  <use href="#pine" transform="translate(70 208) scale(.56)" />
+                  <use href="#pine" transform="translate(568 172) scale(.83)" />
+                  <use href="#pine" transform="translate(595 150) scale(1.15)" />
+                  <use href="#pine" transform="translate(632 110) scale(1.58)" />
+                </g>
+                <path d="M0 243l640-34v119H0Z" fill="url(#road)" />
+                <path
+                  d="M0 246l640-34v5L0 252zM0 318l134-11-43 11-91 9zM475 286l165-12v6l-234 17z"
+                  fill="#edf1ff"
+                />
+                <g transform="translate(88 133) scale(1.015)">
+                  <ellipse cx="241" cy="154" rx="215" ry="15" fill="#162452" opacity=".22" />
+                  <path d="M31 148l37-31 372-2 6 23-39 14-251 17z" fill="#172149" opacity=".55" />
+                  <path fill="#0c1733" d="M43 108l377-29 15 49-39 15-144 11-97 11-111-18z" />
+                  <use href="#wheel" transform="translate(79 130) scale(.81 .9)" />
+                  <use href="#wheel" transform="translate(387 120) scale(.96 .99)" />
+                  <use href="#wheel" transform="translate(165 141) scale(1.04 1.1)" />
+                  <path
+                    stroke="#223e9f"
+                    stroke-width="1.6"
+                    fill="url(#paint)"
+                    d="M26 110L30 93Q39 79 69 72L145 57Q186 28 219 17Q264 5 322 15Q352 21 411 53L434 56L431 64Q445 72 441 91L445 98L440 121L424 128C424 66 352 66 349 134L205 152C210 86 133 83 126 153L119 157L34 147L24 141L27 132Z"
+                  />
+                  <path
+                    fill="url(#glass)"
+                    stroke="#182755"
+                    stroke-width="3"
+                    d="M154 57Q196 26 224 21Q254 15 268 19L209 62ZM225 61L277 20Q321 10 389 53Z"
+                  />
+                  <path fill="#101b3e" d="M309 17l-2 40 14-1-7-38zM355 34l-12 22 7-1 9-19z" />
+                  <path
+                    d="M168 55q33-24 58-30l28-4-41 19zM231 59l47-36 24-3-14 8z"
+                    fill="#d4e2ff"
+                    opacity=".43"
+                  />
+                  <path d="M218 65l171-10" stroke="#d3dcff" stroke-width="2.7" />
+                  <path d="M250 16q57-16 113 17l48 20-21 1q-68-47-140-38Z" fill="#c3d8ff" />
+                  <path fill="url(#bonnet)" d="M30 94Q46 74 148 57L210 63L143 83L113 95Z" />
+                  <path d="M38 89l61-14 64-11-69 20-16 6zm91-2 64-21-42 18z" fill="#e2eaff" />
+                  <path
+                    d="M211 71q-16 23 5 70l125-13q13-27 40-62M307 63l5 66"
+                    stroke="#203984"
+                    stroke-width="1.4"
+                    fill="none"
+                  />
+                  <path
+                    d="M190 86l167-9 51-13-80 8-94 7zM212 139l131-31-5 17z"
+                    fill="#b6d4ff"
+                    opacity=".66"
+                  />
+                  <path d="M208 146l138-17-8 8-130 14z" fill="#081d54" />
+                  <path
+                    d="M220 66q-9-13 8-17l15 2q4 10-21 15z"
+                    fill="#5d83e8"
+                    stroke="#173164"
+                    stroke-width="2"
+                  />
+                  <path d="M221 63l19-5" stroke="white" stroke-width="2" />
+                  <path
+                    d="M282 76l13-1m49-3 12-1"
+                    stroke="#192f7a"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                  <path d="M281 74l12-1m49-3 12-1" stroke="#daecff" stroke-width="1.8" />
+                  <path fill="#611b47" d="M393 66l39-2 8 10-22 4z" />
+                  <path d="M402 68l30-1 6 5-22 2z" fill="#ff6862" />
+                  <path d="M31 98l42 6 12 21-39 1-18-11zm49 6 19-9 43-8-22 19-24 4z" fill="#152851" />
+                  <path d="M31 99l17 4 8 5-23-4zm57 6 17-8 29-7-17 11-19 5z" fill="#f6ffff" />
+                  <path d="M32 130l50 4 9 11-56-6zm63-15 28-3-9 33-16 1z" fill="#101938" />
+                  <path d="M101 138l13-1m-76-2 30 3" stroke="#a2bfef" stroke-width="2" />
+                  <path d="M25 142l94 10 7-3-3 9-93-9z" fill="#101e44" />
+                  <path d="M29 118l53 3 4 5-51-3z" fill="#566da4" />
+                  <path d="M46 115l26 2 1 9-27-2z" fill="#edf2ff" />
+                  <path
+                    d="M124 131q9-34 41-34 21 0 33 20M348 113q12-36 42-33 18 1 27 18"
+                    stroke="#e0eaff"
+                    stroke-width="2"
+                    fill="none"
+                  />
+                </g>
+              </svg>
+
+              <div class="heroText">
+                <div class="live"><span></span>Live estimate</div>
+                <div class="figure" role="status" aria-atomic="true">
+                  <span id="cost">—</span><span id="duration"></span>
+                </div>
+                <p>Expected insurer cost</p>
+              </div>
+            </div>
+            <div class="summary">
+              <div class="twoStats">
+                <div>
+                  <span><i data-icon="calendar"></i>Monthly average</span
+                  ><strong id="monthValue"></strong>
+                </div>
+                <div>
+                  <span
+                    ><i data-icon="dial"></i>Chance of a payout<button
+                      id="explainChance"
+                      class="bare"
+                      aria-label="Explain payout probability"
+                    >
+                      <i data-icon="help"></i></button></span
+                  ><strong id="probability"></strong>
+                </div>
+              </div>
+              <div class="notice" id="accuracy"></div>
+              <div class="rowButtons">
+                <button id="detailsBtn"><i data-icon="list"></i>Breakdown</button
+                ><button id="saveBtn"><i data-icon="bookmark"></i>Save to compare</button>
+              </div>
+              <div id="saveStatus" role="status"></div>
+              <button class="bare" id="defaults" aria-expanded="false">
+                View inputs &amp; assumptions <i data-icon="down"></i>
+              </button>
+              <div id="assumptions" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="disclaimer">
+          <i data-icon="info"></i>
+          <p>
+            Expected costs use historical French policies in euros and exclude taxes, expenses and
+            profit. This simulator cannot issue insurance quotes.
+          </p>
+        </div>
+      </section>
+      <section id="saved" hidden>
+        <div class="headline">
+          <div>
+            <h1>Compare estimates</h1>
+            <p class="sub">
+              Save up to three profiles for this session. Reloading the page clears them.
+            </p>
+          </div>
+          <button class="cta" id="editMore"><i data-icon="back"></i>Back to estimator</button>
+        </div>
+        <p class="callout" id="compareStatus" role="status" hidden></p>
+        <div id="empty" class="panel">
+          <i data-icon="compare"></i>
+          <h2>Compare a change to your profile</h2>
+          <p>Save your current estimate, change one detail and save again to see the difference.</p>
+          <button id="addFirst" class="cta">Save current estimate</button>
+        </div>
+        <div id="savedList"></div>
+        <div class="disclaimer" id="compareNote"></div>
+      </section>
+      <section id="lab" hidden>
+        <div class="headline">
+          <div>
+            <h1>Model lab</h1>
+            <p class="sub">
+              Inspect individual cases, compare model performance and explore the evidence.
+            </p>
+          </div>
+          <button id="demo" class="cta"><i data-icon="play"></i>Start guided demo</button>
+        </div>
+        <nav aria-label="Views">
+          <button id="sim" aria-pressed="true">Policy simulator</button>
+          <button id="valid" aria-pressed="false">Model performance</button>
+          <button id="study" aria-pressed="false">Data &amp; tests</button>
+        </nav>
+        <section id="simview" class="grid">
+          <div>
+            <div class="box">
+              <div class="spread"><h2>Policy profile</h2></div>
+              <label>Start with a held-out case<select id="preset"></select></label>
+              <div id="guide" class="callout" hidden>
+                <p id="prompt"></p>
+                <div class="demo"><button id="next"></button><button id="finish">End demo</button></div>
+              </div>
+              <form id="policy">
+                <h3>Driver &amp; vehicle</h3>
+                <div class="fields" id="driver"></div>
+                <h3>Location &amp; coverage</h3>
+                <div class="fields" id="place"></div>
+                <div class="actions">
+                  <button class="primary">Calculate expected loss</button
+                  ><button type="button" id="reset">Restore case</button>
+                </div>
+                <p role="status" id="status"></p>
+              </form>
+              <details>
+                <summary>What should I change?</summary>
+                <p class="note">
+                  Try a bonus–malus score of 100, then halve the coverage. This score summarizes
+                  insurance history. Driver age, vehicle age, power and bonus–malus use bands, so a small
+                  edit may leave the estimate unchanged.
+                </p>
+                <p class="note">
+                  Location and vehicle codes come from the source files. A combination of individually
+                  valid inputs may be rare or absent in training.
+                </p>
+              </details>
+            </div>
+            <div class="box" id="hist">
+              <h2>Historical outcome</h2>
+              <p class="sub" id="history"></p>
+              <button id="reveal" class="note">Reveal recorded payout</button>
+              <p id="observed" class="callout" hidden></p>
+            </div>
+          </div>
+          <div id="output" aria-live="polite">
+            <div class="estimate">
+              <h2>Expected annual paid loss · Poisson × Gamma</h2>
+              <div id="annual" class="value"></div>
+              <p id="term"></p>
+              <div class="breakdown">
+                <div><b id="freq"></b><small>Payout rows per year</small></div>
+                <div><b id="sev"></b><small>Mean cost per payout</small></div>
+              </div>
+              <p class="note" id="chance"></p>
+              <details>
+                <summary>How this is calculated</summary>
+                <p class="note" id="formula"></p>
+                <p class="note">
+                  Under a Poisson assumption, the chance of at least one payment is 1 − exp(−frequency ×
+                  years). This is a model illustration. It has no separate probability calibration and
+                  does not measure accident risk. The euro adjustment applies only to loss.
+                </p>
+              </details>
+            </div>
+            <div class="box" id="compare" hidden>
+              <h2>What changed?</h2>
+              <p id="difference"></p>
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Change</th>
+                      <th>Frequency</th>
+                      <th>Severity</th>
+                      <th>Annual loss</th>
+                    </tr>
+                  </thead>
+                  <tbody id="factors"></tbody>
+                </table>
+              </div>
+              <small
+                >Each multiplier compares one edit with the starting case, holding other inputs fixed.
+                Multiply the annual factors to combine edits. These are fitted associations.</small
+              >
+            </div>
+            <div class="box">
+              <h2>Model comparison</h2>
+              <div id="models"></div>
+              <small class="note"
+                >Annual expected paid loss in EUR, excluding expenses, taxes and profit.</small
+              >
+              <div class="callout">
+                <p id="context"></p>
+                <p class="note" id="precision"></p>
+                <button class="link note" id="toBands">Check risk groups</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="validation" hidden>
+          <div class="box">
+            <h2>Held-out portfolio results</h2>
+            <p class="sub" id="testinfo"></p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Deviance ↓</th>
+                    <th>Gini ↑</th>
+                    <th>Predicted / observed</th>
+                    <th>Estimated €/year</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <p id="interpret"></p>
+            <small class="note"
+              >Exposure-weighted Tweedie deviance measures prediction error at power 1.5. Gini measures
+              risk ranking. A ratio of 1 means total predicted euros match recorded euros. None measures
+              the percentage of individual policies predicted correctly.</small
+            >
+          </div>
+          <div class="box" id="riskGroups">
+            <div class="spread">
+              <h2>Where does the model miss?</h2>
+              <label>Group policies by model<select id="bandModel"></select></label>
+            </div>
+            <p class="sub">
+              Annual EUR per policy-year, from lowest to highest predicted risk. Tied scores can produce
+              fewer than ten groups.
+            </p>
+            <p class="note">
+              <span class="dot"></span>Predicted <span class="dot actual"></span>Observed
+            </p>
+            <div id="plot" aria-hidden="true"></div>
+            <p id="gap" class="callout"></p>
+            <p id="sampling" class="note"></p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Group</th>
+                    <th>Policies</th>
+                    <th>Policy-years</th>
+                    <th>Predicted</th>
+                    <th>Observed</th>
+                    <th>Difference</th>
+                  </tr>
+                </thead>
+                <tbody id="groups"></tbody>
+              </table>
+            </div>
+            <small
+              >Each model sorts the same test policies independently. Large payouts can move a group
+              average substantially.</small
+            >
+          </div>
+          <div class="box">
+            <h2>Is the model difference decisive?</h2>
+            <p class="sub">
+              Deviance minus Poisson × Gamma deviance. Positive values favor the two-part model.
+            </p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Alternative</th>
+                    <th>Difference</th>
+                    <th>95% paired interval</th>
+                  </tr>
+                </thead>
+                <tbody id="intervals"></tbody>
+              </table>
+            </div>
+            <p id="uncertainty"></p>
+            <small class="note"
+              >400 paired resamples of test policies, with fitted models held fixed. This captures test
+              sampling variation only.</small
+            >
+          </div>
+        </section>
+
+        <section id="evidence" hidden>
+          <div class="box">
+            <h2>From raw CSVs to a test prediction</h2>
+            <p>
+              The full Kaggle files were checked against OpenML 41214 and 41215 by policy ID. One region
+              name covered two codes. The cleaning step restored region codes and the original exposure
+              precision, keeping repeated payments for review.
+            </p>
+            <p class="note">
+              The 80% training split supplies three validation folds. Each fold fits its own encoder,
+              severity model and calibration. The remaining 20% supply a separate test after selection.
+            </p>
+            <h3>When do extra trees stop helping?</h3>
+            <p class="sub">
+              Lower Poisson deviance means better frequency estimates. Compare both columns as depth and
+              tree count increase.
+            </p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Depth</th>
+                    <th>Trees</th>
+                    <th>Training</th>
+                    <th>Validation</th>
+                    <th>Gap</th>
+                  </tr>
+                </thead>
+                <tbody id="cv"></tbody>
+              </table>
+            </div>
+            <p class="callout" id="selection"></p>
+            <small class="note"
+              >The shallow five-tree model misses useful patterns. At depth seven, adding trees from 140
+              to 350 improves training error while validation error rises. This is a sign of
+              overfitting.</small
+            >
+          </div>
+          <div class="box">
+            <h2>How do the two tables fit together?</h2>
+            <p id="audit" class="sub"></p>
+            <div id="totals"></div>
+            <p class="callout" id="tail"></p>
+          </div>
+          <div class="grid">
+            <div class="box">
+              <h2>Do reported counts follow a Poisson model?</h2>
+              <p class="sub">
+                Training policies only. Both models allow for different exposure lengths. The Poisson
+                model assumes equal conditional mean and variance.
+              </p>
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Family</th>
+                      <th>Rate/year</th>
+                      <th>Alpha</th>
+                      <th>AIC</th>
+                    </tr>
+                  </thead>
+                  <tbody id="counts"></tbody>
+                </table>
+              </div>
+              <p id="countTest"></p>
+            </div>
+            <div class="box">
+              <h2>Which distribution fits payment size?</h2>
+              <p class="sub">
+                Positive matched training payments. Lower AIC and Kolmogorov–Smirnov distance indicate
+                closer fits.
+              </p>
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Family</th>
+                      <th>AIC</th>
+                      <th>KS</th>
+                      <th>Bootstrap p</th>
+                    </tr>
+                  </thead>
+                  <tbody id="amounts"></tbody>
+                </table>
+              </div>
+              <p id="amountTest"></p>
+            </div>
+          </div>
+          <div class="box">
+            <h2>Why use Poisson × Gamma for pricing?</h2>
+            <p>
+              Reported claims and paid rows answer different questions. The pricing models estimate the
+              mean number and size of matched payments given the policy details. A distribution can fit
+              the overall sample poorly while its regression still predicts useful conditional averages.
+            </p>
+            <p class="note">
+              Direct Tweedie estimates loss in one equation. XGBoost changes the frequency model and
+              keeps Gamma severity. All calibration factors use training euros only.
+            </p>
+            <button id="toScores" class="note">Compare held-out results</button>
+          </div>
+        </section>
+      </section>
+      <footer>
+        <div>DriveLens &nbsp; / &nbsp; Expected loss simulator</div>
+        <span>Historical French portfolio &nbsp; · &nbsp; EUR</span>
+      </footer>
+    </main>
+    <dialog id="popup" aria-labelledby="popupTitle">
+      <div class="spread">
+        <h2 id="popupTitle"></h2>
+        <button id="closePop" class="bare" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div id="popupBody"></div>
+      <div class="rowButtons" id="popActions">
+        <button id="printResult"><i data-icon="print"></i>Print / Save PDF</button
+        ><button class="cta" id="popSave">Save to compare</button>
+      </div>
+    </dialog>
+
+    <script src="assets/model.js"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
