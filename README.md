@@ -1,8 +1,10 @@
 # DriveLens | Motor Insurance Risk Pricing
 
+**[Try the live dashboard](https://sandhu14078.github.io/DriveLens/)** in your browser. No download or sign-in required.
+
 For one policy in the test set, the model estimated **€191.68** in annual losses. The insurer paid **€9,742**. DriveLens lets you change the driver profile, see why the estimate moves and check how well it holds up across thousands of policies.
 
-[Download the ZIP](https://github.com/Sandhu14078/DriveLens/archive/refs/heads/main.zip), extract it and open `index.html`. Select **Guided demo** to follow that policy. The dashboard runs offline with the fitted models included.
+Select **Guided demo** to follow that policy. To use DriveLens offline, [download the ZIP](https://github.com/Sandhu14078/DriveLens/archive/refs/heads/main.zip), extract it and open `index.html`.
 
 ![Driver inputs and a live estimate showing annual loss, monthly average and payout probability](docs/estimator.png)
 
